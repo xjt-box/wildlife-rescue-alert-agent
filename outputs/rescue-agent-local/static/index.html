@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>救护调度与人兽冲突预警 · 本地演示</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+  <script src="/tasks.js" defer></script>
+  <script src="/handovers.js" defer></script>
+  <script src="/closures.js" defer></script>
+  <script src="/stages.js" defer></script>
+  <script src="/assistant.js" defer></script>
+  <script src="/query.js" defer></script>
+  <script src="/environment.js" defer></script>
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand"><span class="brand-mark" aria-hidden="true">林</span><div class="brand-copy"><strong>野生动物保护</strong><span>救护与风险协同</span></div></div>
+    <div class="nav-label">业务工作空间</div>
+    <nav aria-label="主导航"><a class="nav-item active" href="/" aria-current="page"><span class="nav-icon" aria-hidden="true">▦</span><span class="nav-text">救护事件工作台</span></a></nav>
+    <div class="scope-note"><strong>当前实现进度</strong><p>登记 · 交接 · 协调结案</p><span>预警与 Agent<br>将在后续逐步接入。</span></div>
+    <div class="sidebar-footer">本地学习项目<br><span>LOCAL DEMONSTRATION</span></div>
+  </aside>
+  <main>
+    <header class="topbar"><div class="header-context">野生动物保护 <span class="separator"></span><strong>救护调度与人兽冲突预警</strong></div><div class="operator"><span class="avatar" aria-hidden="true">演</span><div><strong>演示账号</strong><span>本地演示值班员</span></div></div></header>
+    <div class="workspace">
+      <section class="page content--light">
+        <div class="page-heading"><div><div class="eyebrow">救护协调 / 事件接报</div><h1>救护事件工作台</h1><p>先把报告保存为可追溯的事件，再逐步开展核实与协调。</p></div><span class="mode-badge">本地演示 · 合成数据</span></div>
+        <div class="mode-note"><span class="note-dot" aria-hidden="true"></span><div><strong>已支持人工登记、核实、任务、交接与协调结案</strong><span>模型未接入；所有业务均为本地演示记录，不发送外部通知，结案须人工审核确认。</span></div></div>
+        <div id="status-message" class="notice" role="status" aria-live="polite" hidden></div>
+        <div class="main-grid">
+          <section class="card form-card" aria-labelledby="form-title">
+            <div class="card-heading"><div><h2 id="form-title">登记一条报告</h2><p>信息不完整也可保存，未知项留空。</p></div><span class="step-label">01 / 接报</span></div>
+            <form id="event-form" novalidate>
+              <div class="field"><label for="description">原始报告 <span class="required">*</span></label><textarea id="description" name="description" rows="4" maxlength="2000" placeholder="例如：巡护员在东门附近发现一只鸟，翅膀带血，暂时飞不起来。" required></textarea><div class="field-footer"><span>保存原文，不自动认定物种与伤情。</span><span id="description-count">0 / 2000</span></div><span class="field-error" data-error="description"></span></div>
+              <div class="field"><label for="location_label">地点描述</label><input id="location_label" name="location_label" maxlength="200" placeholder="例如：东门入口向北的巡护路旁"><span class="field-error" data-error="location_label"></span></div>
+              <div class="form-row"><div class="field"><label for="observed_at">观察时间 <span class="optional">北京时间</span></label><input id="observed_at" name="observed_at" type="datetime-local"><span class="field-error" data-error="observed_at"></span></div><div class="field"><label for="reported_by">报告来源</label><input id="reported_by" name="reported_by" maxlength="50" placeholder="例如：演示巡护员"><span class="field-error" data-error="reported_by"></span></div></div>
+              <div class="form-row"><div class="field"><label for="animal_description">动物描述</label><input id="animal_description" name="animal_description" maxlength="200" placeholder="例如：疑似鸟类，物种待核实"><span class="field-error" data-error="animal_description"></span></div><div class="field count-field"><label for="quantity">数量</label><input id="quantity" name="quantity" type="number" min="1" max="999" step="1" placeholder="未知留空"><span class="field-error" data-error="quantity"></span></div></div>
+              <div class="field"><label for="personnel_risk">人员安全情况</label><select id="personnel_risk" name="personnel_risk"><option value="unknown">未知 / 待核实</option><option value="no_injury_reported">报告称无人受伤</option><option value="possible_danger">报告有人受伤或存在紧迫危险</option></select><span class="field-error" data-error="personnel_risk"></span></div>
+              <div id="urgent-note" class="urgent-note" role="alert" hidden>请优先按当地应急预案联系专业人员。普通登记不能替代紧急响应，也不要求为补充信息而接近动物。</div>
+              <div class="form-actions"><span>保存后状态为“待核实”</span><button type="submit" class="button primary" id="save-button">登记并保存</button></div>
+            </form>
+          </section>
+          <section class="card detail-card" aria-labelledby="detail-title">
+            <div class="card-heading"><div><h2 id="detail-title">事件详情</h2><p>查看已保存事实与原始报告。</p></div><span class="step-label">02 / 追溯</span></div>
+            <div id="detail-error" class="notice error" role="alert" hidden></div>
+            <div id="detail-empty" class="empty"><span class="empty-symbol" aria-hidden="true">◎</span><h3>从一条报告开始</h3><p>完成左侧登记，或从下方列表选择事件。<br>保存的记录将在这里显示。</p></div>
+            <article id="event-detail" hidden>
+              <div class="detail-title-line"><strong id="event-id"></strong><span class="tag" id="coordination-tag">协调未结案</span><span id="fact-version"></span></div>
+              <p class="detail-caption">已核实标签仅表示演示值班员按填写的来源核对该字段；不代表专业诊断或整体核实完成。</p>
+              <dl id="event-facts" class="facts"></dl>
+              <div class="report-block"><h3>原始报告</h3><p id="raw-report"></p></div>
+              <details class="report-block" id="intake-adoption-panel"><summary>接报采用依据（只读）</summary><div id="intake-adoption-detail"></div></details>
+              <div class="timeline-block"><h3>记录轨迹</h3><div class="timeline-item"><span class="timeline-dot" aria-hidden="true"></span><div><strong>人工登记 · 保存成功</strong><p id="audit-line"></p></div></div></div>
+              <details class="review-section" id="review-section"><summary>补充与核实事实</summary>
+                <p class="detail-caption">填写最新掌握的信息，逐项勾选本次确实核实的字段。每次保存重新声明核实范围；未勾选项仍待核实。未知可留空。</p>
+                <form id="review-form">
+                  <div id="review-fields"></div>
+                  <div class="field"><label for="review-source">核实来源 *</label><input id="review-source" maxlength="200" required placeholder="例如：演示巡护员电话回报，核对地点和人员情况"></div>
+                  <div class="field"><label for="review-reason">核实说明 / 更正依据 *</label><textarea id="review-reason" maxlength="500" required placeholder="说明实际核实范围及更正原因；未确定的信息仍保留疑似"></textarea></div>
+                  <div id="review-message" class="notice" role="status" hidden></div>
+                  <div class="review-actions"><button class="button" id="reload-review" type="button">重新加载详情（保留核实输入）</button><button class="button primary" id="save-review" type="submit">保存核实记录</button></div>
+                </form>
+              </details>
+              <section class="review-section"><h3>核实历史</h3><div id="review-history"></div></section>
+              <section class="review-section"><h3>查询救护资源 · 合成资料</h3>
+                <p class="detail-caption">人工选择能力类别。资料保留采集时间，超过24小时需重新核实。无坐标，不比较距离或预计到达时间。</p>
+                <div class="field"><label for="resource-category">本次所需救护能力</label><select id="resource-category"><option value="">请选择，不自动判断物种</option><option value="birds">鸟类</option><option value="mammals">哺乳类</option></select></div>
+                <button class="button" id="query-resources" type="button">查询演示资源</button>
+                <div id="resource-results" aria-live="polite"></div>
+              </section>
+              <div class="next-step"><strong>下一步：下方任务安排与进度</strong><p>资源查询不会占用队伍。任务需另行人工确认；接收机构仍需确认接收条件，尚未形成移交回执。</p><button id="go-task-panel" class="button" type="button">前往任务安排</button></div>
+            </article>
+          </section>
+        </div>
+        <section class="card task-panel" id="task-panel" aria-labelledby="task-title">
+          <div class="card-heading"><div><h2 id="task-title">任务安排与进度 <span id="task-event-label"></span></h2><p>本地内部演示，不发送外部消息。任务完成不代表动物治愈或已移交。</p></div><button class="button" id="refresh-tasks" type="button" disabled>刷新任务与详情</button></div>
+          <div class="task-body">
+            <button id="go-handover-panel" class="button" type="button">前往动物交接</button>
+            <p id="task-empty">请先选择事件，再安排现场专业核查。</p>
+            <div id="task-workspace" hidden>
+              <div id="task-message" class="notice" role="status" hidden></div>
+              <button id="retry-task" class="button primary" type="button" hidden>核对并重试任务提交</button>
+              <div class="task-grid">
+                <form id="task-draft-form">
+                  <h3>拟定现场专业核查任务</h3>
+                  <p class="detail-caption">草稿不占用队伍。仅安排专业人员核查，不从报告猜测具体处置方案。</p>
+                  <div class="field"><label for="task-category">能力类别 *</label><select id="task-category" required><option value="">请选择</option><option value="birds">鸟类</option><option value="mammals">哺乳类</option></select></div>
+                  <div class="field"><label for="task-team">演示队伍 *</label><select id="task-team" required><option value="">选择类别后查询</option></select><button id="load-task-teams" type="button" class="link-button">重新查询队伍</button><p id="task-team-note" class="detail-caption"></p></div>
+                  <div class="field"><label for="task-content">任务内容 *</label><textarea id="task-content" maxlength="1000" required placeholder="例如：到演示东门开展现场专业核查，回报动物情况与后续救护需求。"></textarea></div>
+                  <button class="button primary" id="save-task-draft" type="submit">保存任务草稿（不占用队伍）</button>
+                </form>
+                <div>
+                  <form id="task-action-form" hidden>
+                    <h3>人工审阅 / 代录队伍进度</h3><p id="task-action-context" class="detail-caption"></p>
+                    <div class="field"><label for="task-action">本次操作 *</label><select id="task-action" required></select></div>
+                    <div class="field"><label for="task-action-source">审阅或回报来源 *</label><input id="task-action-source" maxlength="200" required placeholder="例如：演示队长电话回报，由值班员核对"></div>
+                    <div class="field"><label for="task-happened-at">实际发生时间（北京时间）*</label><input id="task-happened-at" type="datetime-local" step="1" required></div>
+                    <div class="field"><label for="task-action-note">操作原因 / 回报内容 *</label><textarea id="task-action-note" maxlength="1000" required placeholder="说明审阅依据、到场情况、现场结果或停止确认依据。"></textarea></div>
+                    <label class="verify-check"><input id="task-progress-verified" type="checkbox">已核对本次队伍回报的来源与内容</label>
+                    <p id="task-action-hint" class="detail-caption"></p>
+                    <button class="button primary" id="save-task-action" type="submit">保存所选操作</button>
+                  </form>
+                  <p id="task-no-action" class="detail-caption">暂无可推进的任务。请先保存任务草稿。</p>
+                </div>
+              </div>
+              <section class="task-history-section"><h3>任务与进度历史</h3><div id="task-history"></div></section>
+            </div>
+          </div>
+        </section>
+        <section class="card task-panel" id="handover-panel" aria-labelledby="handover-title">
+          <div class="card-heading"><div><h2 id="handover-title">动物交接与去向 <span id="handover-event-label"></span></h2><p>整批交接需独立核对；任务完成不等于机构已接收。</p></div><button class="button" id="refresh-handovers" type="button" disabled>刷新交接与详情</button></div>
+          <div class="task-body"><p id="handover-empty">请先选择事件。</p><div id="handover-workspace" hidden>
+            <div id="handover-summary" class="next-step"></div>
+            <p class="detail-caption">首版仅支持整批移交。凭证引用是编号或材料说明，目前不上传文件，也不自动验证真实签章。</p>
+            <div id="handover-message" class="notice" role="status" hidden></div>
+            <button id="retry-handover" class="button primary" type="button" hidden>核对并重试交接提交</button>
+            <form id="handover-form" novalidate>
+              <div class="task-grid"><div>
+                <div class="field"><label for="handover-task">关联已完成现场任务</label><select id="handover-task"></select></div>
+                <div class="field"><label for="handover-institution">接收机构</label><select id="handover-institution"><option value="">未知 / 待确认</option></select></div>
+                <div class="field"><label for="handover-animal">移交动物描述</label><input id="handover-animal" maxlength="200" placeholder="描述本次整批对象，不自动鉴定物种"></div>
+                <div class="form-row"><div class="field"><label for="handover-quantity">整批数量</label><input id="handover-quantity" type="number" min="1" max="999" step="1" placeholder="未知留空"></div><div class="field"><label for="handover-time">实际接收时间（北京时间）</label><input id="handover-time" type="datetime-local" step="1"></div></div>
+                <div class="form-row"><div class="field"><label for="handover-sender">移交方工作标识</label><input id="handover-sender" maxlength="50" placeholder="例如：演示救护队甲"></div><div class="field"><label for="handover-receiver">接收方工作标识</label><input id="handover-receiver" maxlength="50" placeholder="例如：演示接收值班员"></div></div>
+                <div class="field"><label for="handover-evidence">凭证引用</label><input id="handover-evidence" maxlength="100" placeholder="例如：演示接收回执DEMO-001（非上传文件）"></div>
+              </div><div>
+                <div class="field"><label for="handover-source">来源 *</label><input id="handover-source" maxlength="200" placeholder="说明本次资料、接收确认或纠错依据来自哪里"></div>
+                <div class="field"><label for="handover-note">说明 / 更正或作废原因 *</label><textarea id="handover-note" maxlength="1000" placeholder="草稿可写缺项；确认须说明依据；作废须解释纠错原因"></textarea></div>
+                <label class="verify-check"><input id="handover-object-verified" type="checkbox">已核对本次整批移交对象及数量</label>
+                <label class="verify-check"><input id="handover-receipt-verified" type="checkbox">已核对双方接收回执及凭证所指材料</label>
+                <p class="detail-caption">这是操作者的人工核对声明；不是系统验真。确认前须补齐所有交接字段，并在事实核实区核实事件整批数量。</p>
+                <div class="review-actions"><button id="save-handover" type="submit" class="button primary">保存交接草稿</button><button id="confirm-handover" type="submit" class="button">人工确认交接</button><button id="void-handover" type="button" class="button">按依据作废记录</button></div>
+                <p class="detail-caption">已确认记录不能直接修改。作废仅更正系统记录，不表示动物实际退回；需要保留原因后重建。</p>
+              </div></div>
+            </form>
+            <section class="task-history-section"><h3>交接与更正历史</h3><div id="handover-history"></div></section>
+          </div></div>
+        </section>
+        <section class="card task-panel" id="closure-panel" aria-labelledby="closure-title">
+          <div class="card-heading"><div><h2 id="closure-title">协调结案与重新处理 <span id="closure-event-label"></span></h2><p>检查条件 → 提交审阅 → 人工确认；协调结案不代表动物康复。</p></div><button class="button" id="refresh-closures" type="button" disabled>刷新结案与详情</button></div>
+          <div class="task-body"><p id="closure-empty">请先选择事件。</p><div id="closure-workspace" hidden>
+            <div id="closure-summary" class="next-step"></div>
+            <div id="closure-message" class="notice" role="status" hidden></div>
+            <button id="retry-closure" class="button primary" type="button" hidden>核对并重试结案提交</button>
+            <form id="closure-form" novalidate>
+              <div class="task-grid"><div>
+                <div class="field"><label for="closure-branch">结案分支 *</label><select id="closure-branch"><option value="transferred">已完成整批移交</option><option value="not_found">现场未找到动物</option><option value="no_rescue_needed">专业意见认为无需救护</option></select></div>
+                <div class="field"><label for="closure-task">依据现场任务 *</label><select id="closure-task"></select></div>
+                <div id="closure-gaps" class="next-step">选择事件后检查条件。</div>
+                <div class="field"><label for="closure-finding">现场 / 专业结论 *</label><textarea id="closure-finding" maxlength="1000" placeholder="按实际来源记录；不能由任务完成推断动物已康复"></textarea></div>
+                <div class="field"><label for="closure-evidence">结论材料引用 *</label><input id="closure-evidence" maxlength="200" placeholder="现场记录、专业意见或交接材料编号及说明（非文件上传）"></div>
+                <div class="field"><label for="closure-followup">后续安排 *</label><textarea id="closure-followup" maxlength="1000" placeholder="例如由接收站继续治疗并按约定反馈；未找到时写明巡查与再次接报安排"></textarea></div>
+                <div class="field"><label for="closure-responsible">后续责任人／单位（最多100字）*</label><input id="closure-responsible" maxlength="100"></div>
+              </div><div>
+                <div class="field"><label for="closure-source">本次操作来源 *</label><input id="closure-source" maxlength="200" placeholder="说明审阅、确认、撤回或重新处理依据来自哪里"></div>
+                <div class="field"><label for="closure-note">本次说明 / 撤回或重新处理原因 *</label><textarea id="closure-note" maxlength="1000"></textarea></div>
+                <label class="verify-check"><input id="closure-outcome" type="checkbox">已核对结论、分支与材料依据</label>
+                <label class="verify-check"><input id="closure-followup-verified" type="checkbox">已核对后续安排及责任人</label>
+                <div class="review-actions"><button id="submit-closure" class="button primary" type="submit">提交结案审阅</button><button id="confirm-closure" class="button" type="button">人工确认协调结案</button><button id="withdraw-closure" class="button" type="button">撤回本次审阅</button><button id="reopen-closure" class="button" type="button">说明原因并重新处理</button></div>
+                <p class="detail-caption">提交审阅不会结案；人工确认前重新检查全部依据。已结案业务记录暂时锁定，更正须先重新处理。所有材料仍需人工核对，系统没有独立验真或真实机构确认接口。</p>
+              </div></div>
+            </form>
+            <section class="task-history-section"><h3>结案与重新处理历史</h3><div id="closure-history"></div></section>
+          </div></div>
+        </section>
+        <section class="card list-card" aria-labelledby="list-title">
+          <div class="card-heading"><div><h2 id="list-title">已登记事件 <span id="event-total" class="total-count">0</span></h2><p>记录保存在本地 SQLite 数据库，刷新后可重新查询。</p></div><button class="button" id="refresh-button" type="button">刷新列表</button></div>
+          <div id="list-error" class="notice error" role="alert" hidden></div>
+          <div class="table-scroll"><table><thead><tr><th>事件编号</th><th>事件摘要</th><th>地点</th><th>状态</th><th>登记时间</th><th>操作</th></tr></thead><tbody id="event-list"></tbody></table></div>
+          <div id="list-empty" class="list-empty" hidden>暂无事件，在上方登记第一条演示报告。</div>
+          <div class="pagination"><span id="page-label">第 1 页</span><button class="button" id="prev-page" type="button">上一页</button><button class="button" id="next-page" type="button">下一页</button></div>
+        </section>
+        <footer class="page-footer">学习路径：页面输入 → 本地接口校验 → 数据库保存 → 查询展示</footer>
+      </section>
+    </div>
+  </main>
+</div>
+</body>
+</html>

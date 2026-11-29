@@ -1,0 +1,8 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>预警 · 合成只读演示</title><link rel="stylesheet" href="/conflict-model.css"><script src="/conflict-model.js" defer></script></head>
+<body><main><header><p class="eyebrow">内部合成演示 · 只读</p><h1>预警状态问答</h1><p id="mode" role="status">正在检查演示模式…</p></header>
+<p class="notice">所有通知均为模拟记录。送达不等于确认收到；结束记录不代表永久安全。答复需人工核对。</p>
+<section aria-labelledby="query-title"><h2 id="query-title">选择观测与查询事项</h2><label for="object">合成观测</label><select id="object" disabled></select><label for="question">固定问题</label><select id="question"><option value="progress">当前预警进展到哪一步？</option><option value="closure">当前有哪些结束条件尚未满足？</option><option value="evidence">当前依据及未完成通知责任是什么？</option></select><button id="run" disabled>查询</button><p id="status" role="status" aria-live="polite">尚未查询</p><p id="usage"></p><div id="answer"></div></section>
+<section><h2>核对结构化依据</h2><p>切换观测会清空旧答复。下方资料仅在本机读取，不会触发模型调用。</p><button id="basis-run" disabled>读取当前依据</button><pre id="basis"></pre><div id="basis-references"></div></section>
+<section aria-labelledby="source-title"><h2 id="source-title">本机引用回查</h2><p>引用保留10分钟；资料或期限变化后需重新查询。原记录按现有字段展示，不等于完整资料审计。</p><p id="source-status" role="status" aria-live="polite">点击工具引用或记录编号查看。</p><div id="source"></div></section>
+</main></body></html>

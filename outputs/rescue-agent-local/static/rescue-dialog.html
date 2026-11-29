@@ -1,0 +1,8 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>救护问答 · 合成练习</title><link rel="stylesheet" href="/dialog.css"><script src="/rescue-dialog.js" defer></script></head>
+<body><div class="shell"><aside><div class="brand"><span class="brand-mark">林</span><div><strong>野生动物保护</strong><small>救护协调</small></div></div><nav aria-label="练习画面"><button id="nav-dialog" class="active">救护问答</button><button id="nav-source" disabled>阶段记录</button></nav><div class="sidebar-note">专用合成环境<br>只读 · 不执行调度</div></aside>
+<main><header><label>当前事件<select id="picker" aria-label="当前事件"><option value="">选择事件</option></select><button id="reload" type="button">刷新</button></label><span class="mode">脚本模拟 · 非模型生成</span></header>
+<div class="page"><div class="heading"><div><p class="eyebrow">野生动物救护</p><h1 id="title">救护问答</h1></div><span class="readonly">只读练习</span></div><p id="urgent" role="alert" hidden></p><p id="status" role="status" aria-live="polite">正在读取事件…</p>
+<section id="dialog-screen"><form id="question-form"><label for="question">问题</label><textarea id="question" rows="3" maxlength="1000" placeholder="救护进度、动物去向或待核实事项" disabled></textarea><div class="actions"><span id="counter">0 / 1000</span><button id="clear" type="button">清空</button><button id="send" type="submit" class="primary" disabled>发送</button></div></form><div id="result" aria-live="polite"></div></section>
+<section id="source-screen" hidden><div class="source-toolbar"><button id="back" type="button">返回问答</button><span id="source-meta"></span></div><div id="source-content"></div></section>
+<footer>合成记录未经现场验真。任务完成不代表康复，交接记录不保证当前所在地。</footer></div></main></div></body></html>

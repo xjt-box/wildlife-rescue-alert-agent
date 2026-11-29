@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>依据查询 · 野生动物保护</title>
+  <link rel="stylesheet" href="/references.css">
+  <script src="/references.js" defer></script>
+</head>
+<body>
+  <header class="topbar"><a class="brand" href="/"><span class="mark" aria-hidden="true">林</span><strong>野生动物保护</strong></a><a href="/">返回救护工作台</a></header>
+  <main>
+    <div class="heading"><div><p class="eyebrow">救护协调 / 公开资料</p><h1>依据查询</h1></div><span class="tag">历史文本</span></div>
+    <p class="boundary">《野生动物收容救护管理办法》2017年公布文本 · 现行效力及当地适用待核实</p>
+    <div class="workspace">
+      <section class="query-area" aria-labelledby="query-title">
+        <h2 id="query-title">查询条文</h2>
+        <form id="query-form">
+          <label for="question">问题或条号</label>
+          <textarea id="question" rows="5" maxlength="600" placeholder="例如：救护机构接收时登记什么？"></textarea>
+          <div class="counter"><span id="count">0 / 300</span></div>
+          <button id="search" type="submit" disabled>查询</button>
+        </form>
+        <button id="connect" type="button" hidden>重新连接</button>
+        <p id="state" role="status" aria-live="polite">正在连接…</p>
+        <dl class="scope"><dt>资料范围</dt><dd>依法受保护的陆生野生动物收容救护</dd><dt>原文来源</dt><dd>国家林业和草原局规章栏目</dd><dt>公布 / 施行</dt><dd>2017-12-01 / 2018-01-01</dd></dl>
+      </section>
+      <div class="reading-area">
+        <section id="results" aria-labelledby="result-title">
+          <div class="section-title"><h2 id="result-title">相关条文</h2><span id="result-count"></span></div>
+          <p id="empty">暂无查询结果</p>
+          <p id="answer" hidden></p>
+          <p id="result-boundary" class="result-boundary" hidden></p>
+          <div id="hits"></div>
+          <details id="context" hidden open><summary>适用范围与施行日期</summary><div id="support"></div></details>
+        </section>
+        <aside id="source" hidden aria-labelledby="source-title">
+          <div class="section-title"><h2 id="source-title" tabindex="-1">原文核对</h2><button id="close-source" type="button">关闭原文</button></div>
+          <p id="source-state" role="status" aria-live="polite"></p>
+          <div id="source-body"></div>
+        </aside>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,17 @@
+'use strict';
+const $=id=>document.getElementById(id);
+let epoch=0,controller=null;
+function text(tag,value,cls){const e=document.createElement(tag);e.textContent=value;if(cls)e.className=cls;return e;}
+function screen(materials){$('practice-screen').hidden=materials;$('materials-screen').hidden=!materials;$('title').textContent=materials?'项目资料':'练习环境';for(const [id,active] of [['nav-practice',!materials],['nav-materials',materials]]){$(id).classList.toggle('active',active);if(active)$(id).setAttribute('aria-current','page');else $(id).removeAttribute('aria-current');}}
+$('nav-practice').addEventListener('click',()=>screen(false));$('nav-materials').addEventListener('click',()=>screen(true));
+function validURL(url){const parsed=new URL(url);if(parsed.protocol!=='http:'||parsed.hostname!=='127.0.0.1'||!parsed.port||parsed.pathname!=='/'||parsed.username||parsed.password||parsed.search||parsed.hash)throw Error('练习地址无效，请重新检查。');return parsed.href;}
+function show(data){
+ if(data.model_connected!==false||data.daily_database_used!==false||!Array.isArray(data.services)||data.services.length!==5)throw Error('练习环境信息无效。');
+ const rows=[];for(const service of data.services){const url=validURL(service.url);if(typeof service.available!=='boolean'||typeof service.read_only!=='boolean')throw Error('服务状态无效。');const row=text('section','','service');row.dataset.service=service.id;const title=text('div','');title.append(text('h2',service.name),text('p',service.scope));row.append(title,text('span',service.read_only?'只读 · 脚本模拟':'人工操作 · 合成库','access '+(service.read_only?'readonly':'manual')),text('span',service.available?'运行中':'不可用','availability '+(service.available?'online':'offline')));const link=text('a','进入','open');link.target='_blank';link.rel='noopener noreferrer';link.setAttribute('aria-label','进入'+service.name);if(service.available)link.href=url;else link.setAttribute('aria-disabled','true');row.append(link);rows.push(row);}
+ const docs=[];for(const doc of data.documents){if(!['/documents/guide','/documents/route','/documents/status','/documents/index','/documents/prd'].includes(doc.url))throw Error('资料地址无效。');const row=text('section','','document'),link=text('a','查看');link.href=doc.url;link.target='_blank';link.rel='noopener noreferrer';link.setAttribute('aria-label','查看'+doc.title);row.append(text('h2',doc.title),link);docs.push(row);}
+ $('services').replaceChildren(...rows);$('documents').replaceChildren(...docs);$('session').textContent=data.session_id+(data.resumed?'（继续已有练习；未登记草稿需从副本新建）':'（新建练习）');$('created').textContent=data.created_at;
+}
+async function load(){if(controller)controller.abort();const token=++epoch;controller=new AbortController();const active=controller,timer=setTimeout(()=>active.abort(),10000);$('refresh').disabled=true;$('services').replaceChildren();$('documents').replaceChildren();$('session').textContent='—';$('created').textContent='—';$('status').textContent='正在检查服务状态…';
+ try{const response=await fetch('/api/learning/session',{signal:active.signal}),body=await response.json();if(token!==epoch)return;if(!response.ok)throw Error(body.error?.message||'读取失败，请重试。');show(body.data);$('status').textContent='检查时间：'+body.data.checked_at;}catch(error){if(token===epoch)$('status').textContent=error.name==='AbortError'?'检查超时，请刷新重试。':error.message;}finally{clearTimeout(timer);if(token===epoch){controller=null;$('refresh').disabled=false;}}
+}
+$('refresh').addEventListener('click',load);load();

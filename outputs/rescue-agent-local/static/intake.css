@@ -1,0 +1,14 @@
+.intake-workspace {border-bottom:1px solid #d5ded9;padding:24px 28px;margin:0 0 24px;min-width:0;}
+.intake-workspace h3 {font-size:18px;margin:0 0 16px;letter-spacing:0;}
+.intake-actions {display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;}
+.intake-fields {display:grid;gap:16px;margin:16px 0;}
+.intake-field {border-bottom:1px solid #e1e6e3;padding-bottom:12px;min-width:0;}
+.intake-field label {display:block;font-weight:600;margin-bottom:6px;}
+.intake-field input,.intake-field select,.intake-workspace textarea {width:100%;max-width:100%;box-sizing:border-box;}
+.intake-evidence,.intake-transcript {white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.6;margin:8px 0;}
+.intake-status {overflow-wrap:anywhere;line-height:1.6;}
+.intake-review {display:flex;align-items:flex-start;gap:8px;margin:16px 0;}
+.intake-review input {width:18px;height:18px;flex:none;}
+.intake-workspace button {white-space:normal;overflow-wrap:anywhere;max-width:100%;min-height:40px;}
+.intake-workspace [hidden] {display:none!important;}
+@media(max-width:600px){.intake-workspace{padding:18px;}}
